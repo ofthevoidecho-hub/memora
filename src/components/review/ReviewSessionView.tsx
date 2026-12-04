@@ -22,6 +22,7 @@ import {
 import { ActiveTab, Card, CardRating, Deck, UserSettings } from '../../types';
 import { getFormattedNextInterval, isCardDue, isCardDifficult } from '../../lib/spacedRepetition';
 import { exportToJSON } from '../../lib/csv';
+import { FormattedText } from '../ui/FormattedText';
 
 interface ReviewSessionViewProps {
   cards: Card[];
@@ -753,7 +754,7 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
             </div>
 
             <div className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white leading-relaxed">
-              {currentCard.question}
+              <FormattedText text={currentCard.question} />
             </div>
           </div>
 
@@ -765,7 +766,7 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
               </div>
 
               <div className="text-base sm:text-lg font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed bg-neutral-50 dark:bg-neutral-800/40 p-5 rounded-2xl border border-neutral-100 dark:border-neutral-800 whitespace-pre-line">
-                {currentCard.answer}
+                <FormattedText text={currentCard.answer} />
               </div>
             </div>
           ) : (

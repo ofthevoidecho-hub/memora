@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Bold, List, Image, Code, Eye, Edit2, Sparkles } from 'lucide-react';
+import { X, Bold, List, Image, Code, Eye, Edit2, Sparkles, Highlighter } from 'lucide-react';
 import { Card, Deck } from '../../types';
+import { FormattedText } from '../ui/FormattedText';
 
 interface CardEditorModalProps {
   isOpen: boolean;
@@ -68,9 +69,10 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
     const text = target === 'question' ? question : answer;
     const setText = target === 'question' ? setQuestion : setAnswer;
 
-    if (format === 'bold') setText(text + ' **texte gras** ');
+    if (format === 'bold') setText(text + ' **mot clé** ');
+    if (format === 'highlight') setText(text + ' ==surligné== ');
     if (format === 'list') setText(text + '\n- Élément de liste');
-    if (format === 'code') setText(text + ' `code` ');
+    if (format === 'code') setText(text + ' `SIGLE` ');
     if (format === 'image') setText(text + ' ![description](https://) ');
   };
 
@@ -199,9 +201,17 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       type="button"
                       onClick={() => insertMarkdown('answer', 'bold')}
                       className="p-1 hover:text-neutral-700 dark:hover:text-neutral-200 rounded"
-                      title="Gras"
+                      title="Mot clé bleu (**mot**)"
                     >
                       <Bold className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => insertMarkdown('answer', 'highlight')}
+                      className="p-1 hover:text-amber-600 dark:hover:text-amber-400 rounded"
+                      title="Surligner en ambre (==mot==)"
+                    >
+                      <Highlighter className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
@@ -295,8 +305,8 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
                   QUESTION (RECTO)
                 </span>
-                <div className="text-base font-bold text-neutral-900 dark:text-white leading-relaxed">
-                  {question || 'Votre question apparaîtra ici'}
+                <div className="text-base font-bold text-neutral-900 dark:text-white leading-relaxed whitespace-pre-line">
+                  <FormattedText text={question || 'Votre question apparaîtra ici'} />
                 </div>
               </div>
 
@@ -304,8 +314,8 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">
                   RÉPONSE (VERSO)
                 </span>
-                <div className="text-sm font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                  {answer || 'Votre réponse apparaîtra ici'}
+                <div className="text-sm font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed whitespace-pre-line">
+                  <FormattedText text={answer || 'Votre réponse apparaîtra ici'} />
                 </div>
               </div>
             </div>

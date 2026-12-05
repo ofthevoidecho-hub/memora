@@ -21,6 +21,7 @@ function getArmeEmoji(title = '') {
   if (t.includes('air') || t.includes('aérienne') || t.includes('aerienne')) return '✈️';
   if (t.includes('gendarmerie')) return '👮';
   if (t.includes('génie') || t.includes('genie')) return '🛠️';
+  if (t.includes('matériel') || t.includes('materiel')) return '⚙️';
   if (t.includes('artillerie')) return '🎯';
   if (t.includes('transmission')) return '📡';
   if (t.includes('transport') || t.includes('logistique') || t.includes('trans')) return '🚚';

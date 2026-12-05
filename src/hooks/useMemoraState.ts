@@ -263,25 +263,46 @@ export function useMemoraState() {
       const updated = [newCard, ...cards];
       setCards(updated);
       saveCards(updated);
-      if (user) {
-        updateCardInSupabase(newCard);
+      if (userId) {
+        updateCardInSupabase(newCard, userId);
       }
       return newCard;
     },
-    [cards, user]
+    [cards, userId]
   );
 
   const updateCard = useCallback(
     (id: string, updates: Partial<Card>) => {
-      const updated = cards.map((c) => (c.id === id ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c));
+      const nowISO = new Date().toISOString();
+      const updated = cards.map((c) => (c.id === id ? { ...c, ...updates, updatedAt: nowISO } : c));
       setCards(updated);
       saveCards(updated);
       const target = updated.find((c) => c.id === id);
       if (target) {
-        updateCardInSupabase(target);
+        // Keep pending review buffer in sync so session flush never overwrites edits
+        if (pendingReviewCardsRef.current.has(id)) {
+          pendingReviewCardsRef.current.set(id, target);
+        }
+        try {
+          const raw = localStorage.getItem('memora_pending_review_sync');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed?.cards)) {
+              const hasCard = parsed.cards.some((pc: Card) => pc.id === id);
+              if (hasCard) {
+                parsed.cards = parsed.cards.map((pc: Card) => (pc.id === id ? target : pc));
+                localStorage.setItem('memora_pending_review_sync', JSON.stringify(parsed));
+              }
+            }
+          }
+        } catch {
+          // ignore storage errors
+        }
+
+        updateCardInSupabase(target, userId);
       }
     },
-    [cards]
+    [cards, userId]
   );
 
   const deleteCard = useCallback(
@@ -298,9 +319,7 @@ export function useMemoraState() {
     (id: string) => {
       const card = cards.find((c) => c.id === id);
       if (card) {
-        const updated = { ...card, favorite: !card.favorite, updatedAt: new Date().toISOString() };
         updateCard(id, { favorite: !card.favorite });
-        updateCardInSupabase(updated);
       }
     },
     [cards, updateCard]
@@ -310,9 +329,7 @@ export function useMemoraState() {
     (id: string) => {
       const card = cards.find((c) => c.id === id);
       if (card) {
-        const updated = { ...card, flagged: !card.flagged, updatedAt: new Date().toISOString() };
         updateCard(id, { flagged: !card.flagged });
-        updateCardInSupabase(updated);
       }
     },
     [cards, updateCard]

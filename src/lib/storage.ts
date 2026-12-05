@@ -644,23 +644,42 @@ export async function fetchFromSupabase(userId: string): Promise<{ decks: Deck[]
 /**
  * Direct database write for single card updates (instant multi-device sync)
  */
-export async function updateCardInSupabase(card: Card) {
-  try {
-    const { error } = await supabase.from('cards').update({
-      difficulty: card.difficulty,
-      ease: card.ease,
-      interval: card.interval,
-      repetitions: card.repetitions,
-      lapses: card.lapses,
-      stability: card.stability,
-      state: card.state,
-      favorite: !!card.favorite,
-      flagged: !!card.flagged,
-      due_date: card.dueDate,
-      updated_at: card.updatedAt || new Date().toISOString(),
-    }).eq('id', card.id);
+export async function updateCardInSupabase(card: Card, userId?: string | null) {
+  markSelfDbWrite();
+  const payload = {
+    deck_id: card.deckId,
+    question: card.question,
+    answer: card.answer,
+    tags: card.tags || [],
+    difficulty: card.difficulty,
+    ease: card.ease,
+    interval: card.interval,
+    repetitions: card.repetitions,
+    lapses: card.lapses,
+    stability: card.stability,
+    state: card.state,
+    favorite: !!card.favorite,
+    flagged: !!card.flagged,
+    due_date: card.dueDate,
+    updated_at: card.updatedAt || new Date().toISOString(),
+  };
 
-    if (error) console.error('[Supabase Card Update] Error:', error);
+  try {
+    if (userId) {
+      const { error } = await supabase.from('cards').upsert(
+        {
+          id: card.id,
+          user_id: userId,
+          created_at: card.createdAt || new Date().toISOString(),
+          ...payload,
+        },
+        { onConflict: 'id' }
+      );
+      if (error) console.error('[Supabase Card Upsert] Error:', error);
+    } else {
+      const { error } = await supabase.from('cards').update(payload).eq('id', card.id);
+      if (error) console.error('[Supabase Card Update] Error:', error);
+    }
   } catch (err) {
     console.error('[Supabase Card Update] Exception:', err);
   }

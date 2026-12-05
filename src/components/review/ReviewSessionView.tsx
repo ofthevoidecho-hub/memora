@@ -18,6 +18,8 @@ import {
   Layers,
   BookOpen,
   Download,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { ActiveTab, Card, CardRating, Deck, UserSettings } from '../../types';
 import { getFormattedNextInterval, isCardDue, isCardDifficult } from '../../lib/spacedRepetition';
@@ -219,6 +221,10 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
     setIsAnswerRevealed(true);
   };
 
+  const handleToggleAnswer = () => {
+    setIsAnswerRevealed((prev) => !prev);
+  };
+
   const toggleShuffleMode = () => {
     setIsShuffleEnabled((prev) => {
       const nextState = !prev;
@@ -316,12 +322,19 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
     }
   };
 
-  // Keyboard Shortcuts Listener (Space = reveal, 1..4 = ratings)
+  // Keyboard Shortcuts Listener (Space = toggle answer, E = edit, 1..4 = ratings)
   useEffect(() => {
     if (sessionState !== 'active') return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
 
       if (e.key === 'e' || e.key === 'E') {
         if (currentCard) {
@@ -333,9 +346,7 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
 
       if (e.code === 'Space') {
         e.preventDefault();
-        if (!isAnswerRevealed) {
-          setIsAnswerRevealed(true);
-        }
+        setIsAnswerRevealed((prev) => !prev);
       } else if (isAnswerRevealed) {
         if (e.key === '1') handleRatingSelect(1);
         if (e.key === '2') handleRatingSelect(2);
@@ -761,21 +772,37 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
           {/* Answer Section */}
           {isAnswerRevealed ? (
             <div className="mt-8 pt-8 border-t border-neutral-100 dark:border-neutral-800/80 space-y-4 animate-in fade-in duration-200">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                RÉPONSE
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  RÉPONSE
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleAnswer();
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+                  title="Cacher la réponse (Raccourci : Espace)"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  <span>Cacher la réponse (Espace)</span>
+                </button>
               </div>
 
-              <div className="text-base sm:text-lg font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed bg-neutral-50 dark:bg-neutral-800/40 p-5 rounded-2xl border border-neutral-100 dark:border-neutral-800 whitespace-pre-line">
+              <div className="text-base sm:text-lg font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed bg-neutral-50 dark:bg-neutral-800/40 p-5 rounded-2xl border border-neutral-100 dark:border-neutral-800 whitespace-pre-line select-text">
                 <FormattedText text={currentCard.answer} />
               </div>
             </div>
           ) : (
             <div className="pt-8 text-center">
               <button
+                type="button"
                 onClick={handleRevealAnswer}
-                className="py-3 px-8 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-xs shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
+                className="py-3 px-8 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-xs shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all inline-flex items-center gap-2 cursor-pointer"
               >
-                Afficher la réponse (Espace)
+                <Eye className="w-4 h-4" />
+                <span>Afficher la réponse (Espace)</span>
               </button>
             </div>
           )}

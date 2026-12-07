@@ -2,8 +2,9 @@
 import fs from 'fs';
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = 'https://rwcdvoliowjmoaunarod.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rwcdvoliowjmoaunarod.supabase.co';
 const SUPABASE_KEY =
+  process.env.SUPABASE_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3Y2R2b2xpb3dqbW9hdW5hcm9kIiwicm9sZSI6InNlcnZpZSIsImlhdCI6MTc4NjYwNjE4OCwiZXhwIjoyMTAyMTgyMTg4fQ.yOQm8Ujs_QU4PrkCLVFARTg-Is6lt-nWgY_RmFuEn7s';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);

@@ -25,6 +25,7 @@ function getArmeEmoji(title = '') {
   if (t.includes('intendance')) return '📦';
   if (t.includes('marine')) return '⚓';
   if (t.includes('dca') || t.includes('conflits')) return '⚖️';
+  if (t.includes('santé') || t.includes('sante')) return '🩺';
   if (t.includes('artillerie')) return '🎯';
   if (t.includes('transmission')) return '📡';
   if (t.includes('transport') || t.includes('logistique') || t.includes('trans')) return '🚚';

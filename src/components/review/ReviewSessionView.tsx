@@ -13,6 +13,7 @@ import {
   Award,
   Sparkles,
   ArrowRight,
+  ArrowLeft,
   HelpCircle,
   Shuffle,
   Layers,
@@ -225,6 +226,13 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
     setIsAnswerRevealed((prev) => !prev);
   };
 
+  const handlePreviousQuestion = useCallback(() => {
+    if (currentIndex <= 0) return;
+    setCurrentIndex((prev) => Math.max(0, prev - 1));
+    setIsAnswerRevealed(false);
+    cardStartTimeRef.current = Date.now();
+  }, [currentIndex]);
+
   const toggleShuffleMode = () => {
     setIsShuffleEnabled((prev) => {
       const nextState = !prev;
@@ -347,6 +355,11 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
       if (e.code === 'Space') {
         e.preventDefault();
         setIsAnswerRevealed((prev) => !prev);
+      } else if (e.key === 'ArrowLeft') {
+        if (currentIndex > 0) {
+          e.preventDefault();
+          handlePreviousQuestion();
+        }
       } else if (isAnswerRevealed) {
         if (e.key === '1') handleRatingSelect(1);
         if (e.key === '2') handleRatingSelect(2);
@@ -642,7 +655,21 @@ export const ReviewSessionView: React.FC<ReviewSessionViewProps> = ({
     <div className="max-w-3xl mx-auto space-y-6 pb-12 animate-in fade-in duration-150">
       {/* Top Session Progress Bar */}
       <div className="flex items-center justify-between bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xs">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handlePreviousQuestion}
+            disabled={currentIndex === 0}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              currentIndex === 0
+                ? 'text-neutral-300 dark:text-neutral-700 cursor-not-allowed'
+                : 'text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400 cursor-pointer'
+            }`}
+            title="Revenir à la question précédente (Flèche gauche)"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Précédente</span>
+          </button>
           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
             {deckOfCurrentCard?.title || 'Deck'}
           </span>
